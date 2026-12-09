@@ -55,6 +55,7 @@ guidance: edition
 guide: edition
 help_page: edition
 history: edition
+genuine_hmrc_contact: genuine_hmrc_contact # Specialist Publisher
 hmrc_contact: hmrc_contact # Specialist Publisher
 hmrc_manual: hmrc_manual
 hmrc_manual_section: hmrc_manual_section

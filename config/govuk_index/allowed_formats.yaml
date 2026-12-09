@@ -35,6 +35,7 @@ allowed_formats:
 - european_structural_investment_fund # use Rummager name as mapping occurs before validation check
 - export_health_certificate
 - farming_grant
+- genuine_hmrc_contact
 - hmrc_contact
 - international_development_fund
 - licence_transaction
