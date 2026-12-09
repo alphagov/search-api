@@ -2,6 +2,8 @@ module GovukIndex
   class PublishingEventMessageHandler
     class OpensearchRetryError < StandardError; end
 
+    WELSH_INDEXABLE_DOCUMENT_TYPES = %w[hmrc_contact genuine_hmrc_contact].freeze
+
     DOCUMENT_TYPES_WITHOUT_BASE_PATH =
       %w[
         contact
@@ -99,7 +101,7 @@ module GovukIndex
     end
 
     def is_welsh_hmrc_contact?
-      hmrc_contact = payload["document_type"] == "hmrc_contact"
+      hmrc_contact = WELSH_INDEXABLE_DOCUMENT_TYPES.include?(payload["document_type"])
       welsh_locale = payload["locale"] == "cy"
 
       hmrc_contact && welsh_locale

@@ -66,6 +66,23 @@ RSpec.describe "locales" do
     expect_document_is_in_rummager(expected_document, index: "govuk_test", type: "hmrc_contact")
   end
 
+  it "indexes Welsh pages for the genuine_hmrc_contact document type" do
+    random_example = generate_random_example(
+      schema: "specialist_document",
+      payload: {
+        document_type: "genuine_hmrc_contact",
+        base_path: "/find-genuine-hmrc-contacts/welsh-contact",
+      },
+    )
+    random_example["locale"] = "cy"
+
+    allow(GovukIndex::AllowedFormats).to receive(:allowed_formats).and_return("genuine_hmrc_contact" => :all)
+    @queue.publish(random_example.to_json, content_type: "application/json")
+
+    expected_document = { "link" => random_example["base_path"] }
+    expect_document_is_in_rummager(expected_document, index: "govuk_test", type: "genuine_hmrc_contact")
+  end
+
   it "does not index other non-English pages" do
     random_example = generate_random_example(
       schema: "taxon",
