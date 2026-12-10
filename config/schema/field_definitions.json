@@ -1261,5 +1261,21 @@
   },
   "patent_decision_keyword_or_phrase": {
     "type": "searchable_multivalued_text"
+  },
+
+  "genuine_hmrc_contact_method": {
+    "type": "identifiers"
+  },
+  "genuine_hmrc_contact_topic": {
+    "type": "identifiers"
+  },
+  "genuine_hmrc_contact_language": {
+    "type": "identifier"
+  },
+  "genuine_hmrc_contact_start_date": {
+    "type": "date"
+  },
+  "genuine_hmrc_contact_end_date": {
+    "type": "date"
   }
 }

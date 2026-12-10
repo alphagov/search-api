@@ -1,0 +1,9 @@
+{
+  "fields": [
+    "genuine_hmrc_contact_method",
+    "genuine_hmrc_contact_topic",
+    "genuine_hmrc_contact_language",
+    "genuine_hmrc_contact_start_date",
+    "genuine_hmrc_contact_end_date"
+  ]
+}
