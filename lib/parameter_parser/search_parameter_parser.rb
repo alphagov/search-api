@@ -5,6 +5,7 @@ class SearchParameterParser < BaseParameterParser
     expanded_organisations
   ].freeze
   MAX_RESULTS = 1500
+  MAX_BOOST_FIELDS = 3
 
   # We currently have 375,000 items in Rummager.  Anything over around 900_000
   # results in 5XX errors
@@ -53,7 +54,7 @@ private
       debug: debug_options,
       suggest: character_separated_param("suggest"),
       ab_tests:,
-      boost_fields: character_separated_param("boost_fields"),
+      boost_fields:,
     }
 
     if @parsed_params[:query] && @parsed_params[:query].length > MAX_QUERY_LENGTH
@@ -64,6 +65,16 @@ private
     unless unused_params.empty?
       @errors << "Unexpected parameters: #{unused_params.join(', ')}"
     end
+  end
+
+  def boost_fields
+    fields = character_separated_param("boost_fields")
+    if fields.size > MAX_BOOST_FIELDS
+      @errors << "boost_fields accepts at most #{MAX_BOOST_FIELDS} fields"
+    elsif fields.any? { |field| !@schema.field_definitions.key?(field) }
+      @errors << "boost_fields must contain only known field names"
+    end
+    fields
   end
 
   def cluster
