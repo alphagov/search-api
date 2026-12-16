@@ -910,6 +910,31 @@ RSpec.describe SearchParameterParser do
     expect(p.parsed_params).to match(expected_params(return_fields: %w[title]))
   end
 
+  describe "boost_fields" do
+    it "accepts up to three exact field names" do
+      parser = described_class.new({ "boost_fields" => ["title,description,link"] }, @schema)
+
+      expect(parser).to be_valid
+      expect(parser.parsed_params).to match(expected_params(boost_fields: %w[title description link]))
+    end
+
+    %w[unknown_test_field title^2 title* title?].each do |value|
+      it "rejects #{value.inspect}" do
+        parser = described_class.new({ "boost_fields" => [value] }, @schema)
+
+        expect(parser).not_to be_valid
+        expect(parser.error).to eq("boost_fields must contain only known field names")
+      end
+    end
+
+    it "counts fields across repeated parameters" do
+      parser = described_class.new({ "boost_fields" => ["title,description", "link,slug"] }, @schema)
+
+      expect(parser).not_to be_valid
+      expect(parser.error).to eq("boost_fields accepts at most 3 fields")
+    end
+  end
+
   it "understands the debug parameter" do
     p = described_class.new({ "debug" => ["disable_best_bets,disable_popularity,,unknown_option"] }, @schema)
 

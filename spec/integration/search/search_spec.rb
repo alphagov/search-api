@@ -514,6 +514,20 @@ RSpec.describe "SearchTest" do
     expect(result_links).to eq(["/my_link"])
   end
 
+  it "returns 422 for unknown boost fields" do
+    get "/search?q=information&boost_fields=unknown_test_field"
+
+    expect(last_response.status).to eq(422)
+    expect(parsed_response).to eq("error" => "boost_fields must contain only known field names")
+  end
+
+  it "returns 422 when more than three boost fields are requested" do
+    get "/search?q=information&boost_fields=title,description,link,licence_transaction_industry"
+
+    expect(last_response.status).to eq(422)
+    expect(parsed_response).to eq("error" => "boost_fields accepts at most 3 fields")
+  end
+
   it "boosts custom fields" do
     IntegrationTestHelper.recreate_indices
 
