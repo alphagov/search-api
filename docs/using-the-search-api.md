@@ -152,6 +152,8 @@ This can be useful to find all documents that are tagged to two taxons (use `fil
 
 Aggregations is just a SQL "GROUP BY" in other words. Aggregations look at all the values of a field and count up the number of times each one appears in documents matching the search. For example, the `aggregate_organisations` parameter will group search results by organisation, if it is set to a valid value. (See: [full list of fields](https://github.com/alphagov/search-api/blob/5a47f2147b071c0e78d7be94faf14d395b15936e/lib/parameter_parser/base_parameter_parser.rb#L47-L74) that can be aggregated on)
 
+Requests can contain up to 10 aggregate fields. An aggregate can request up to 4,000 buckets without examples, or up to 500 buckets with up to 10 examples each. The same limits apply to legacy `facet_*` parameters. Requests that exceed a limit return HTTP 422.
+
 The value of an `aggregate_*` parameter is a comma separated list of options:
 
 - 'Limit' (required): an integer which controls the requested number of distinct field values to be returned for the field, e.g. `aggregate_organisations=10`. Regardless of the number set here, a value will be returned for any filter which is in place on the field. This may cause the requested number of values to be exceeded.

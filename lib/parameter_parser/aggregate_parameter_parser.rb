@@ -1,4 +1,8 @@
 class AggregateParameterParser < BaseParameterParser
+  MAX_BUCKETS = 4_000
+  MAX_BUCKETS_WITH_EXAMPLES = 500
+  MAX_EXAMPLES_PER_BUCKET = 10
+
   attr_reader :parsed_params, :errors, :allowed_return_fields
 
   def initialize(field, value, allowed_return_fields)
@@ -39,6 +43,8 @@ private
       example_fields:,
       example_scope:,
     }
+
+    validate_bucket_count(requested, @parsed_params[:examples])
 
     if @parsed_params[:examples].positive? && !ALLOWED_EXAMPLE_SCOPES.include?(@parsed_params[:example_scope])
       # global scope means that examples are looked up for each aggregate value
@@ -113,11 +119,21 @@ private
 
   def examples
     value = single_integer_param("examples", 0, aggregate_description)
-    if value != 0 && !(ALLOWED_AGGREGATE_EXAMPLE_FIELDS.include? @field)
+    if value > MAX_EXAMPLES_PER_BUCKET
+      @errors << "Maximum number of examples#{aggregate_description} is #{MAX_EXAMPLES_PER_BUCKET}"
+    elsif value != 0 && !(ALLOWED_AGGREGATE_EXAMPLE_FIELDS.include? @field)
       @errors << %(Aggregate examples are not supported#{aggregate_description})
       value = 0
     end
     value
+  end
+
+  def validate_bucket_count(requested, examples)
+    return if requested.nil?
+
+    limit = examples.positive? ? MAX_BUCKETS_WITH_EXAMPLES : MAX_BUCKETS
+
+    @errors << "Maximum number of requested buckets#{aggregate_description} is #{limit}" if requested > limit
   end
 
   def example_fields

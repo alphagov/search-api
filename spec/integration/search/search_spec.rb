@@ -225,6 +225,39 @@ RSpec.describe "SearchTest" do
     expect(results[0]["topical_events"]).to eq(%w[a_topical_event])
   end
 
+  describe "aggregation limits" do
+    it "rejects too many aggregate fields" do
+      fields = AggregatesParameterParser::ALLOWED_AGGREGATE_FIELDS.take(11)
+      params = fields.to_h { |field| ["aggregate_#{field}", "1"] }
+
+      get "/search", params
+
+      expect(last_response.status).to eq(422)
+      expect(parsed_response).to eq("error" => "Maximum number of aggregate fields per request is 10")
+    end
+
+    it "rejects too many requested buckets" do
+      get "/search", aggregate_taxons: "4001"
+
+      expect(last_response.status).to eq(422)
+      expect(parsed_response).to eq("error" => 'Maximum number of requested buckets in aggregate "taxons" is 4000')
+    end
+
+    it "rejects too many requested buckets with examples" do
+      get "/search", aggregate_organisations: "501,examples:1,example_scope:query"
+
+      expect(last_response.status).to eq(422)
+      expect(parsed_response).to eq("error" => 'Maximum number of requested buckets in aggregate "organisations" is 500')
+    end
+
+    it "rejects too many examples per bucket" do
+      get "/search", aggregate_organisations: "1,examples:11,example_scope:query"
+
+      expect(last_response.status).to eq(422)
+      expect(parsed_response).to eq("error" => 'Maximum number of examples in aggregate "organisations" is 10')
+    end
+  end
+
   it "validates integer params" do
     get "/search?start=a"
 

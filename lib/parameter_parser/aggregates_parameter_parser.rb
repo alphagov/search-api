@@ -1,4 +1,6 @@
 class AggregatesParameterParser < BaseParameterParser
+  MAX_AGGREGATE_FIELDS = 10
+
   attr_reader :errors, :used_params, :aggregates, :aggregate_name
 
   def initialize(params, allowed_return_fields)
@@ -11,14 +13,16 @@ class AggregatesParameterParser < BaseParameterParser
   end
 
   def call
-    @params.each_key do |key|
-      # to ensure backwards compatibility we will support both facet_* and aggregate_* style naming
-      # - all aggregations in the request must use the same naming format
-      matches = key.match(/\A(facet|aggregate)_(.*)\Z/)
-      next unless matches
+    # to ensure backwards compatibility we will support both facet_* and aggregate_* style naming
+    # - all aggregations in the request must use the same naming format
+    aggregate_matches = @params.each_key.filter_map do |key|
+      key.match(/\A(facet|aggregate)_(.*)\Z/)
+    end
 
-      validate_aggregate_naming(matches[1])
-      field = matches[2]
+    aggregate_matches.each do |match|
+      key = match.string
+      naming, field = match.captures
+      validate_aggregate_naming(naming)
 
       value = single_param(key)
       if ALLOWED_AGGREGATE_FIELDS.include? field
@@ -26,6 +30,10 @@ class AggregatesParameterParser < BaseParameterParser
       else
         errors << %("#{field}" is not a valid aggregate field)
       end
+    end
+
+    if aggregate_matches.size > MAX_AGGREGATE_FIELDS
+      errors << "Maximum number of aggregate fields per request is #{MAX_AGGREGATE_FIELDS}"
     end
   end
 

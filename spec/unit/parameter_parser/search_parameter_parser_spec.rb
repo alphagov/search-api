@@ -935,6 +935,34 @@ RSpec.describe SearchParameterParser do
     end
   end
 
+  describe "aggregation limits" do
+    it "rejects more than 4000 primary publishing organisation buckets" do
+      params = { "aggregate_primary_publishing_organisation" => %w[4001] }
+      parser = described_class.new(params, @schema)
+
+      expect(parser).not_to be_valid
+      expect(parser.error).to eq('Maximum number of requested buckets in aggregate "primary_publishing_organisation" is 4000')
+    end
+
+    it "allows ten aggregate fields" do
+      fields = AggregatesParameterParser::ALLOWED_AGGREGATE_FIELDS.take(10)
+      params = fields.to_h { |field| ["aggregate_#{field}", %w[1]] }
+
+      expect(described_class.new(params, @schema)).to be_valid
+    end
+
+    {
+      "facet_people" => "1500,examples:0,order:value.title",
+      "facet_taxons" => "4000",
+      "facet_content_store_document_type" => "500,examples:10,example_scope:global",
+      "aggregate_primary_publishing_organisation" => "4000",
+    }.each do |field, options|
+      it "accepts #{field} with #{options}" do
+        expect(described_class.new({ field => [options] }, @schema)).to be_valid
+      end
+    end
+  end
+
   it "understands the debug parameter" do
     p = described_class.new({ "debug" => ["disable_best_bets,disable_popularity,,unknown_option"] }, @schema)
 
