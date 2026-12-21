@@ -191,6 +191,33 @@ RSpec.describe SearchParameterParser do
     expect(p.parsed_params).to match(expected_params(count: 2))
   end
 
+  describe "debug result limits" do
+    { "explain" => 20, "show_query" => 250, "disable_popularity" => 1500, "include_withdrawn" => 1500 }.each do |option, limit|
+      it "accepts #{limit} results for #{option}" do
+        parser = described_class.new({ "debug" => [option], "count" => [limit.to_s] }, @schema)
+
+        expect(parser).to be_valid
+        expect(parser.parsed_params[:count]).to eq(limit)
+      end
+    end
+
+    it "enforces the global maximum when it is lower than the debug limit" do
+      stub_const("SearchParameterParser::MAX_RESULTS", 100)
+      parser = described_class.new({ "debug" => %w[show_query], "count" => %w[101] }, @schema)
+
+      expect(parser).not_to be_valid
+      expect(parser.error).to eq("Maximum result set size (as specified in 'count') is 100")
+    end
+
+    it "uses the lowest limit across repeated and comma-separated options" do
+      params = { "debug" => %w[show_query disable_popularity,explain], "count" => %w[21] }
+      parser = described_class.new(params, @schema)
+
+      expect(parser).not_to be_valid
+      expect(parser.error).to eq("Maximum result set size (as specified in 'count') is 20")
+    end
+  end
+
   it "complains about an overly large count parameter" do
     p = described_class.new({ "count" => %w[1501] }, @schema)
 

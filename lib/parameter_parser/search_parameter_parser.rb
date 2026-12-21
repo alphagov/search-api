@@ -5,6 +5,7 @@ class SearchParameterParser < BaseParameterParser
     expanded_organisations
   ].freeze
   MAX_RESULTS = 1500
+  DEBUG_RESULT_LIMITS = { explain: 20, show_query: 250 }.freeze
   MAX_BOOST_FIELDS = 3
 
   # We currently have 375,000 items in Rummager.  Anything over around 900_000
@@ -39,9 +40,10 @@ private
     @used_params << "c"
 
     query = normalize_query(single_param("q"), "query")
+    debug = debug_options
     @parsed_params = {
       start: capped_start,
-      count: capped_count,
+      count: capped_count(debug),
       cluster:,
       search_config: SearchConfig.instance(cluster),
       query:,
@@ -51,7 +53,7 @@ private
       filters:,
       aggregates:,
       aggregate_name: @aggregate_name,
-      debug: debug_options,
+      debug:,
       suggest: character_separated_param("suggest"),
       ab_tests:,
       boost_fields:,
@@ -91,10 +93,11 @@ private
     end
   end
 
-  def capped_count
+  def capped_count(debug)
+    limit = [MAX_RESULTS, *DEBUG_RESULT_LIMITS.values_at(*debug.keys)].compact.min
     specified_count = single_integer_param("count", 10)
-    if specified_count > MAX_RESULTS
-      @errors << "Maximum result set size (as specified in 'count') is #{MAX_RESULTS}"
+    if specified_count > limit
+      @errors << "Maximum result set size (as specified in 'count') is #{limit}"
       10
     else
       specified_count
