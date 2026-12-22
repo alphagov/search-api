@@ -242,10 +242,10 @@ private
   end
 
   def allowed_filter_fields
-    # `document_type` & `elasticsearch_type` are aliases for the internal
+    # `document_type` & 'opensearch_type' & `elasticsearch_type` are aliases for the internal
     # "document_type" field.
     # TODO: Clients should not use this `document_type`.
-    %w[document_type elasticsearch_type] + @schema.allowed_filter_fields
+    FILTER_NAME_MAPPING.keys + @schema.allowed_filter_fields
   end
 
   def allowed_return_fields
