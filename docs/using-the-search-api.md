@@ -53,6 +53,7 @@ Search query. Any well-formed UTF-8 values are allowed.
 ### count
 
 The `count` parameter limits the number of results returned (default: 10, maximum: 1500).
+The maximum is 20 for `debug=explain` and 250 for `debug=show_query`. If both options are supplied, the lower limit applies. Requests above the limit return HTTP 422.
 If insufficient documents match, as many as possible are returned (subject to the supplied [start](#start) offset).
 
 This may be set to 0 to return no results (which may be useful if only, say, facet values are wanted). Setting this to 0 will reduce processing time.

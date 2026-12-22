@@ -245,6 +245,15 @@ RSpec.describe "SearchTest" do
     expect(parsed_response).to eq("error" => "Unexpected parameters: foo, bar")
   end
 
+  { "explain" => 20, "show_query" => 250 }.each do |option, limit|
+    it "rejects more than #{limit} results for debug=#{option}" do
+      get "/search", debug: option, count: limit + 1
+
+      expect(last_response.status).to eq(422)
+      expect(parsed_response).to eq("error" => "Maximum result set size (as specified in 'count') is #{limit}")
+    end
+  end
+
   it "debug explain returns explanations" do
     commit_document(index_name, build(:document, :all))
 
