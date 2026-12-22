@@ -266,6 +266,15 @@ RSpec.describe "SearchTest" do
     expect(first_hit_explain.keys).to include("details")
   end
 
+  it "accepts the legacy elasticsearch_type filter" do
+    commit_document(index_name, build(:document, :cma_case))
+
+    get "/api/search.json?filter_elasticsearch_type=guide"
+
+    expect(last_response).to be_ok
+    expect(parsed_response.fetch("total")).to eq(0)
+  end
+
   it "can scope by opensearch type" do
     commit_document(index_name, build(:document, :cma_case, title: "cma title", link: "/cma-cases"))
 

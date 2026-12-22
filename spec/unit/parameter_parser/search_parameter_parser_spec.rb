@@ -440,16 +440,13 @@ RSpec.describe SearchParameterParser do
     )
   end
 
-  # TODO: this is deprecated behaviour
-  it "rewrites a document_type filter to a _type filter" do
-    parser = described_class.new(
-      { "filter_document_type" => %w[cma_case] },
-      @schema,
-    )
+  %w[document_type elasticsearch_type opensearch_type].each do |field|
+    it "maps filter_#{field} to document_type" do
+      parser = described_class.new({ "filter_#{field}" => %w[cma_case] }, @schema)
 
-    expect(parser.parsed_params[:filters]).to eq(
-      [text_filter("document_type", %w[cma_case])],
-    )
+      expect(parser).to be_valid
+      expect(parser.parsed_params[:filters]).to eq([text_filter("document_type", %w[cma_case])])
+    end
   end
 
   context "when the filter field is a date type" do

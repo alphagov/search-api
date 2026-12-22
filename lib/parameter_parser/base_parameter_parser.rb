@@ -39,6 +39,7 @@ class BaseParameterParser
   FILTER_NAME_MAPPING = {
     # TODO: clients should not use `document_type` to search for documents.
     "document_type" => "document_type",
+    "elasticsearch_type" => "document_type",
     "opensearch_type" => "document_type",
   }.freeze
 
