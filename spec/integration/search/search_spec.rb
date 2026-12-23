@@ -360,6 +360,36 @@ RSpec.describe "SearchTest" do
     expect(parsed_response.fetch("results")).to contain_exactly(hash_including("link" => "/january"))
   end
 
+  describe "timestamp filters" do
+    %w[filter reject].each do |operation|
+      it "rejects _MISSING without a timestamp range for #{operation}" do
+        get "/api/search.json?#{operation}_public_timestamp=_MISSING"
+
+        expect(last_response.status).to eq(422)
+        expect(parsed_response).to eq("error" => "public_timestamp requires a from: or to: date")
+      end
+    end
+
+    it "rejects empty and malformed timestamps" do
+      ["", "from:not-a-date"].each do |value|
+        get "/search", filter_public_timestamp: value
+
+        expect(last_response.status).to eq(422)
+      end
+    end
+
+    it "allows _MISSING alongside a timestamp range" do
+      commit_document(index_name, build(:document, link: "/missing", public_timestamp: nil))
+      commit_document(index_name, build(:document, link: "/older", public_timestamp: "2019-12-31T00:00:00Z"))
+      commit_document(index_name, build(:document, link: "/newer", public_timestamp: "2020-01-01T00:00:00Z"))
+
+      get "/api/search.json?filter_public_timestamp=from:2020-01-01&filter_public_timestamp=_MISSING"
+
+      expect(last_response).to be_ok
+      expect(result_links).to contain_exactly("/missing", "/newer")
+    end
+  end
+
   it "cannot provide date filter key multiple times" do
     get "/search?filter_document_type=cma_case&filter_opened_date[]=from:2014-03-31&filter_opened_date[]=to:2014-04-02"
 
