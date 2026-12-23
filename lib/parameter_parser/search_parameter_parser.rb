@@ -324,6 +324,11 @@ private
   private
 
     def parse_dates(values)
+      if values.empty? || values.any? { |value| value.split(",").empty? }
+        @errors << "#{field_name} requires a from: or to: date"
+        return []
+      end
+
       if values.count > 1
         @errors << %{Too many values (#{values.size}) for parameter "#{field_name}" (must occur at most once)}
       end
