@@ -101,9 +101,17 @@ Equally, you can pass a `reject_<field name>` URL parameter to exclude documents
 
 Multiple values per filter/reject may be given (see [fields](#fields)), and multiple `filter_*`/`reject_*` parameters may be used in conjunction with one another.
 
-The filters are grouped by field name: documents will only be returned if they match all of these filter groups, and they will be considered to match a filter group if any of the individual filters in that group match (ie, only one of the values specified for a field needs to match, but all fields with any filters specified must match at least one value). The special value `_MISSING` may be specified as a filter value - this will match documents where the field is not present at all.
+The filters are grouped by field name: documents will only be returned if they match all of these filter groups, and they will be considered to match a filter group if any of the individual filters in that group match (ie, only one of the values specified for a field needs to match, but all fields with any filters specified must match at least one value).
 
-`filter_*`/`reject_*` works with date fields too, although unlike string fields, it is not permitted to provide multiple values for a single date field filter. The date field filter value should be either a `from:<date>`, `to:<date>` or both (comma separated), where `<date>` is an ISO formatted date (with no timezone: UTC is assumed). Date ranges are inclusive: for example, `from:2014-04-01 00:00,to:2014-04-02 00:00` is a range of 24 hours from midnight at the start of April the 1st 2014. If the time is omitted, the `from:` parameter defaults to `00:00` and the `to:` parameter defaults to `23:59`, i.e. `from:2014-04-01,to:2014-04-02` covers a full 48 hour period.
+Use `filter_organisations=_MISSING` to find documents without an organisation. Use `reject_organisations=_MISSING` to exclude those documents.
+
+For date fields, supply one date range. To include documents with no date as well as those in the range, pass `_MISSING` as a separate value for the same parameter. For example, this query finds documents updated on or after 1 January 2020 or with no public timestamp:
+
+`/api/search.json?filter_public_timestamp=from:2020-01-01&filter_public_timestamp=_MISSING`
+
+Using `_MISSING` alone for a timestamp, such as `filter_public_timestamp=_MISSING`, returns HTTP 422.
+
+The date field filter value should be either a `from:<date>`, `to:<date>` or both (comma separated), where `<date>` is an ISO formatted date (with no timezone: UTC is assumed). Date ranges are inclusive: for example, `from:2014-04-01 00:00,to:2014-04-02 00:00` is a range of 24 hours from midnight at the start of April the 1st 2014. If the time is omitted, the `from:` parameter defaults to `00:00` and the `to:` parameter defaults to `23:59`, i.e. `from:2014-04-01,to:2014-04-02` covers a full 48 hour period.
 
 #### Examples
 
